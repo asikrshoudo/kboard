@@ -21,7 +21,7 @@ class AutoCorrector(private val ignored: () -> Set<String>) {
     private fun matchCase(typed: String, fix: String): String {
         val letters = typed.filter { it.isLetter() }
         return when {
-            letters.size > 1 && letters.all { it.isUpperCase() } -> fix.uppercase()
+            letters.length > 1 && letters.all { it.isUpperCase() } -> fix.uppercase()
             typed.firstOrNull()?.isUpperCase() == true -> fix.replaceFirstChar { it.uppercase() }
             else -> fix
         }

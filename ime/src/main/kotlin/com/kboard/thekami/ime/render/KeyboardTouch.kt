@@ -76,18 +76,21 @@ internal class KeyboardTouch(
         val x = event.getX(index)
         val y = event.getY(index)
         val pointerId = event.getPointerId(index)
+        var consumed = false
         if (toolbar.inBand(y)) {
-            if (toolbar.touchDown(pointerId, x, y)) return true
             // An open toolbar covers the whole strip; there is nothing else to tap.
-            if (toolbar.isOpen) return true
-            return strip.touchDown(pointerId, x - toolbar.buttonWidth, y, stripWidth)
+            consumed = toolbar.touchDown(pointerId, x, y) ||
+                (toolbar.isOpen || strip.touchDown(pointerId, x - toolbar.buttonWidth, y, stripWidth))
+        } else {
+            val placed = LayoutGeometry.keyAt(placedKeys, x - style.edgePadding, y - style.previewHeadroom)
+            if (placed != null) {
+                held.put(pointerId, placed)
+                view.invalidate()
+                pressKey(pointerId, placed.key)
+                consumed = true
+            }
         }
-        val placed = LayoutGeometry.keyAt(placedKeys, x - style.edgePadding, y - style.previewHeadroom)
-            ?: return false
-        held.put(pointerId, placed)
-        view.invalidate()
-        pressKey(pointerId, placed.key)
-        return true
+        return consumed
     }
 
     private val stripWidth: Float get() = (view.width - toolbar.buttonWidth).coerceAtLeast(0f)
