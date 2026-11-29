@@ -49,8 +49,11 @@ internal object EditorTraits {
      */
     fun wantsNoSuggestions(inputType: Int): Boolean {
         val inputClass = inputClass(inputType)
-        return (inputClass != InputType.TYPE_CLASS_TEXT && inputClass != InputType.TYPE_CLASS_NULL) ||
-            (inputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0
+        return inputClass == InputType.TYPE_CLASS_NUMBER ||
+            inputClass == InputType.TYPE_CLASS_PHONE ||
+            inputClass == InputType.TYPE_CLASS_DATETIME ||
+            (inputClass == InputType.TYPE_CLASS_TEXT &&
+                (inputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0)
     }
 
     /** True when the app asked keyboards not to learn from this field. */
