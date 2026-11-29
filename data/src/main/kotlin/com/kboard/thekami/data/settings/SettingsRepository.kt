@@ -5,9 +5,10 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import java.io.IOException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.retryWhen
 
 /**
  * Reads and writes [KeyboardSettings] on the device. Nothing leaves the phone.
@@ -25,9 +26,16 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
     val behavior = BehaviorEditor(store)
 
     val settings: Flow<KeyboardSettings> = store.data
-        .catch { error ->
-            // An unreadable file falls back to defaults instead of crashing the keyboard.
-            if (error is IOException) emit(emptyPreferences()) else throw error
+        .retryWhen { error, _ ->
+            if (error is IOException) {
+                // Use defaults for now, then try again: a temporary read problem
+                // must not silence this flow for the lifetime of the keyboard.
+                emit(emptyPreferences())
+                delay(RETRY_DELAY_MS)
+                true
+            } else {
+                false
+            }
         }
         .map { preferences ->
             KeyboardSettings(
@@ -71,5 +79,8 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
 
     private companion object {
         val DEFAULTS = KeyboardSettings()
+
+        /** Long enough not to spin on a broken preferences file, short enough to recover quickly. */
+        const val RETRY_DELAY_MS = 1_000L
     }
 }

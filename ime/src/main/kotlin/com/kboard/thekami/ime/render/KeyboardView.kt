@@ -106,6 +106,7 @@ internal class KeyboardView(
         val keysTop = style.previewHeadroom.toFloat()
         val fullWidth = width.toFloat()
         canvas.drawRect(0f, keysTop - style.stripHeight, fullWidth, height.toFloat(), style.backgroundPaint)
+        canvas.drawRect(0f, keysTop - DIVIDER_HEIGHT, fullWidth, keysTop, style.dividerPaint)
         // The suggestions sit to the right of the toolbar toggle button.
         val saved = canvas.save()
         canvas.translate(toolbar.buttonWidth, 0f)
@@ -123,10 +124,7 @@ internal class KeyboardView(
         super.onDetachedFromWindow()
     }
 
-    override fun onTouchEvent(event: MotionEvent): Boolean {
-        touch.onTouch(event)
-        return true
-    }
+    override fun onTouchEvent(event: MotionEvent): Boolean = touch.onTouch(event)
 
     /** The rows share all the height below the strip equally, whatever the page. */
     private fun placeKeys() {
@@ -137,5 +135,8 @@ internal class KeyboardView(
     private companion object {
         /** 100 percent is the default key height. */
         const val FULL_PERCENT = 100
+
+        /** Thin line between the suggestion strip and the keys. */
+        const val DIVIDER_HEIGHT = 1f
     }
 }

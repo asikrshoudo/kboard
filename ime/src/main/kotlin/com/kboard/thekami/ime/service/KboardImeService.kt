@@ -34,7 +34,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
@@ -88,9 +89,13 @@ class KboardImeService : InputMethodService() {
 
         override fun onKeyLongPress(key: Key) {
             if (hapticsEnabled) haptics.perform(key)
+            if (sound.enabled) sounds.perform(key, sound.gain)
             when (behavior.spaceLongPress) {
-                SpaceLongPress.SWITCH_LANGUAGE -> typeKey(Key.Control(ControlAction.SWITCH_LANGUAGE, 1f))
-                SpaceLongPress.KEYBOARD_PICKER -> getSystemService(InputMethodManager::class.java)?.showInputMethodPicker()
+                SpaceLongPress.SWITCH_LANGUAGE ->
+                    typeKey(Key.Control(ControlAction.SWITCH_LANGUAGE, KEY_WEIGHT))
+
+                SpaceLongPress.KEYBOARD_PICKER ->
+                    getSystemService(InputMethodManager::class.java)?.showInputMethodPicker()
                 SpaceLongPress.NOTHING -> Unit
             }
         }
@@ -105,6 +110,7 @@ class KboardImeService : InputMethodService() {
 
         override fun onToolbarAction(action: ToolbarAction) {
             if (hapticsEnabled) haptics.suggestionSelected()
+            if (sound.enabled) sounds.suggestionSelected(sound.gain)
             when (action) {
                 ToolbarAction.NUMPAD -> {
                     inputHandler.showLayer(Layer.NUMPAD)
@@ -118,16 +124,16 @@ class KboardImeService : InputMethodService() {
     override fun onCreate() {
         super.onCreate()
         serviceScope.launch {
-            inputHandler.setLanguage(Language.fromId(settingsRepository.settings.first().languageId))
-            showCurrentState()
-            settingsRepository.settings.collect {
-                hapticsEnabled = it.hapticsEnabled
-                incognito = it.incognitoEnabled
-                autocorrectEnabled = it.autocorrectEnabled
-                appearance = it.appearance
-                sound = it.sound
-                behavior = it.behavior
-                inputHandler.ignoredCorrections = it.ignoredCorrections
+            settingsRepository.settings.collect { settings ->
+                val language = Language.fromId(settings.languageId)
+                if (language != inputHandler.language) inputHandler.setLanguage(language)
+                hapticsEnabled = settings.hapticsEnabled
+                incognito = settings.incognitoEnabled
+                autocorrectEnabled = settings.autocorrectEnabled
+                appearance = settings.appearance
+                sound = settings.sound
+                behavior = settings.behavior
+                inputHandler.applyIgnoredCorrections(settings.ignoredCorrections)
                 applyFieldRules()
                 // A changed number row, height, preview or gesture choice shows up at once.
                 showCurrentState()
@@ -136,6 +142,7 @@ class KboardImeService : InputMethodService() {
     }
 
     override fun onDestroy() {
+        editor.finishPreviousComposing()
         serviceScope.cancel()
         super.onDestroy()
     }
@@ -150,6 +157,8 @@ class KboardImeService : InputMethodService() {
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        // A Bangla word mid-composition must not stay underlined in the old field.
+        editor.finishPreviousComposing()
         val inputType = info?.inputType ?: 0
         sensitiveField = EditorTraits.isSensitive(inputType)
         noLearning = EditorTraits.noPersonalizedLearning(info?.imeOptions ?: 0)
@@ -213,19 +222,33 @@ class KboardImeService : InputMethodService() {
             view.setSuggestions(emptyList())
             return
         }
-        val request = SuggestionRequest(
-            language = inputHandler.language,
-            composingLatin = inputHandler.composingLatin,
-            textBeforeCursor = editor.textBeforeCursor(CONTEXT_CHARS).orEmpty(),
-        )
         suggestionJob = serviceScope.launch {
-            suggestions = provider.suggest(request)
-            view.setSuggestions(suggestions.map { it.text })
+            // Held backspace repeats many times a second; wait for the last key
+            // before querying learned words and restarting the fade animation.
+            delay(SUGGESTION_DELAY_MS)
+            if (!isActive) return@launch
+            val request = SuggestionRequest(
+                language = inputHandler.language,
+                composingLatin = inputHandler.composingLatin,
+                textBeforeCursor = editor.textBeforeCursor(CONTEXT_CHARS).orEmpty(),
+            )
+            val found = provider.suggest(request)
+            // The view may have been rebuilt while the database query ran.
+            if (keyboardView === view) {
+                suggestions = found
+                view.setSuggestions(found.map { it.text })
+            }
         }
     }
 
     private companion object {
         /** Enough text before the cursor to find the current and the previous word. */
         const val CONTEXT_CHARS = 64
+
+        /** Width weight of a control key created from a long press on space. */
+        const val KEY_WEIGHT = 1f
+
+        /** Quiet period before suggestions are recomputed. */
+        const val SUGGESTION_DELAY_MS = 80L
     }
 }

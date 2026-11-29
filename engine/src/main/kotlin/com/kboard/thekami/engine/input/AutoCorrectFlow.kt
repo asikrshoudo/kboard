@@ -13,8 +13,12 @@ internal class AutoCorrectFlow(
 ) {
     var enabled = false
 
-    /** Words the user undid a correction for. */
+    /** Words the user undid a correction for: saved ones plus this session's rejections. */
     var ignored: Set<String> = emptySet()
+        private set
+
+    private var savedIgnored: Set<String> = emptySet()
+    private var sessionIgnored: Set<String> = emptySet()
 
     private val corrector = AutoCorrector { ignored }
     private var last: Applied? = null
@@ -41,10 +45,27 @@ internal class AutoCorrectFlow(
         if (intact) {
             editor.replaceBeforeCursor(fixedText.length, applied.original)
             val word = applied.original.lowercase()
-            ignored = ignored + word
+            ignore(word)
             listener.onCorrectionRejected(word)
         }
         return intact
+    }
+
+    /**
+     * Replaces the words loaded from settings. A word rejected in this session
+     * stays rejected until the settings catch up, but a genuine reset can clear it.
+     */
+    fun setSavedIgnored(words: Set<String>) {
+        savedIgnored = words.map { it.lowercase() }.toSet()
+        sessionIgnored = sessionIgnored - savedIgnored
+        ignored = savedIgnored + sessionIgnored
+    }
+
+    /** Adds [word] without dropping words rejected earlier. */
+    fun ignore(word: String) {
+        val lower = word.lowercase()
+        sessionIgnored = sessionIgnored + lower
+        ignored = ignored + lower
     }
 
     /** Any other key press means the correction can no longer be undone. */

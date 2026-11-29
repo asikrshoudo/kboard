@@ -11,6 +11,7 @@
     <string name="step_select_description">Choose Kboard as the keyboard you type with.</string>
     <string name="step_select_action">Choose keyboard</string>
     <string name="step_done">Done</string>
+    <string name="step_check">✓</string>
     <string name="ready_title">Kboard is ready</string>
     <string name="ready_body">Kboard is your active keyboard. Try it below.</string>
 
@@ -28,8 +29,11 @@
     <string name="reset_confirm">Delete</string>
     <string name="reset_cancel">Cancel</string>
 
+    <string name="layout_preview_label">Preview</string>
+
     <string name="try_title">Try it</string>
     <string name="try_label">Type here</string>
+    <string name="try_supporting">Tap the field to switch to Kboard and try your settings.</string>
 
     <string name="privacy_title">Privacy</string>
     <string name="privacy_body">Kboard has no internet permission, so nothing you type can leave your phone. It remembers the words you use to suggest them again, and keeps them only on this phone. It never learns or suggests in password, email or web address fields, and never learns in incognito mode. You can delete everything it learned at any time.</string>

@@ -28,7 +28,11 @@ class NumpadLayoutTest {
     @Test
     fun hasBackspaceEnterAndAWayBackToTheLetters() {
         val actions = rows.flatten().filterIsInstance<Key.Control>().map { it.action }
-        assertTrue(actions.containsAll(listOf(ControlAction.BACKSPACE, ControlAction.ENTER, ControlAction.SHOW_LETTERS)))
+        assertTrue(
+            actions.containsAll(
+                listOf(ControlAction.BACKSPACE, ControlAction.ENTER, ControlAction.SHOW_LETTERS),
+            ),
+        )
     }
 
     @Test

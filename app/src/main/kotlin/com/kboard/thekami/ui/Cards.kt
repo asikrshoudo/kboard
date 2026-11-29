@@ -45,6 +45,7 @@ fun TryItCard() {
             value = text,
             onValueChange = { text = it },
             label = { Text(stringResource(R.string.try_label)) },
+            supportingText = { Text(stringResource(R.string.try_supporting)) },
             modifier = Modifier.fillMaxWidth(),
         )
     }

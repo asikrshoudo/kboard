@@ -73,10 +73,19 @@ internal object PhoneticTable {
     /** The longest rule that matches at [index]; unknown characters pass through unchanged. */
     fun matchAt(text: String, index: Int): Match {
         val longest = (minOf(LONGEST_RULE, text.length - index) downTo 1).firstNotNullOfOrNull { length ->
-            tokens[text.substring(index, index + length)]?.let { Match(it, length) }
+            tokenFor(text.substring(index, index + length))?.let { Match(it, length) }
         }
         return longest ?: fallback(text[index])
     }
+
+    /**
+     * Exact case wins. For capitals, try the rule with only its first letter
+     * capitalised and then all lowercase: KH is খ, TH is ঠ and SH is ষ, rather
+     * than a consonant followed by হ.
+     */
+    private fun tokenFor(slice: String): Token? = tokens[slice]
+        ?: tokens[slice.lowercase().replaceFirstChar { it.uppercase() }]
+        ?: tokens[slice.lowercase()]
 
     private fun fallback(char: Char): Match =
         Match(tokens[char.lowercase()] ?: Token.Literal(char.toString()), 1)

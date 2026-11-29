@@ -31,6 +31,13 @@ class PhoneticTransliteratorTest {
     fun aLeadingCapitalActsLikeTheLowercaseLetter() = check("আমি", "Ami")
 
     @Test
+    fun capitalsStillFindMultiLetterRules() {
+        check("খ", "KH")
+        check("ঠ", "TH")
+        check("ষ", "SH")
+    }
+
+    @Test
     fun inherentOWritesNothingAndLargeOMakesTheSign() {
         check("কত", "kot")
         check("ভাল", "bhalo")

@@ -22,6 +22,7 @@ internal class SuggestionStrip(private val view: View, private val style: Keyboa
     private val slots = List(SLOT_COUNT) { Slot() }
     private var pointerDown = NO_POINTER
     private var rankDown = NO_RANK
+    private var pressedRank = NO_RANK
 
     private class Slot {
         var text = ""
@@ -32,6 +33,8 @@ internal class SuggestionStrip(private val view: View, private val style: Keyboa
 
     /** [texts] are ordered best first. */
     fun setSuggestions(texts: List<String>) {
+        // A word under the finger may have been replaced by a different one.
+        if (pointerDown != NO_POINTER) cancelTouch(pointerId = NO_POINTER)
         val now = SystemClock.uptimeMillis()
         val animate = ValueAnimator.areAnimatorsEnabled()
         var changed = 0
@@ -59,23 +62,34 @@ internal class SuggestionStrip(private val view: View, private val style: Keyboa
         if (running) view.postInvalidateOnAnimation()
     }
 
+    /** True when [y] is inside the strip band. */
+    fun inBand(y: Float): Boolean = y >= top && y < bottom
+
     /** Returns true when the touch is inside the strip, so the keys must not see it. */
     fun touchDown(pointerId: Int, x: Float, y: Float, width: Float): Boolean {
-        if (y < top || y >= bottom) return false
+        if (!inBand(y) || pointerDown != NO_POINTER) return false
         pointerDown = pointerId
         rankDown = rankAt(x, width)
+        pressedRank = rankDown
+        view.invalidate()
         return true
     }
 
     /** The rank of the tapped suggestion, or null if this finger did not tap one. */
-    fun touchUp(pointerId: Int, x: Float, width: Float): Int? {
+    fun touchUp(pointerId: Int, x: Float, y: Float, width: Float): Int? {
         if (pointerId != pointerDown) return null
-        pointerDown = NO_POINTER
-        return rankDown.takeIf { it != NO_RANK && it == rankAt(x, width) }
+        val rank = rankDown.takeIf { inBand(y) && it != NO_RANK && it == rankAt(x, width) }
+        cancelTouch(pointerId)
+        return rank
     }
 
-    fun cancelTouch() {
+    /** Cancels [pointerId], or every touch when called without an id (on a layout change). */
+    fun cancelTouch(pointerId: Int = NO_POINTER) {
+        if (pointerId != NO_POINTER && pointerId != pointerDown) return
         pointerDown = NO_POINTER
+        rankDown = NO_RANK
+        if (pressedRank != NO_RANK) view.invalidate()
+        pressedRank = NO_RANK
     }
 
     private fun rankAt(x: Float, width: Float): Int {
@@ -99,6 +113,12 @@ internal class SuggestionStrip(private val view: View, private val style: Keyboa
         val paint = if (index == PRIMARY_SLOT) style.stripPrimaryPaint else style.stripPaint
         val saved = canvas.save()
         canvas.clipRect(left, top, left + slotWidth, bottom)
+        if (RANK_IN_SLOT[index] == pressedRank && slot.text.isNotEmpty()) {
+            canvas.drawRoundRect(
+                left, top, left + slotWidth, bottom,
+                style.cornerRadius, style.cornerRadius, style.pressedPaint,
+            )
+        }
         if (progress < 1f) {
             val eased = 1f - (1f - progress) * (1f - progress)
             drawText(canvas, slot.previous, centerX, baseline - eased * style.stripRise, 1f - eased, paint)

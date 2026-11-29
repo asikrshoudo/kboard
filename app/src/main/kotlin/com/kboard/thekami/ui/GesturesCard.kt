@@ -2,6 +2,7 @@ package com.kboard.thekami.ui
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +32,7 @@ fun GesturesCard(spaceLongPress: SpaceLongPress, actions: GestureActions) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .heightIn(min = dimensionResource(R.dimen.min_radio_row_height))
                     .selectable(
                         selected = option == spaceLongPress,
                         role = Role.RadioButton,

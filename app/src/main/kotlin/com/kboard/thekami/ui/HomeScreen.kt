@@ -9,6 +9,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -34,7 +36,17 @@ fun HomeScreen(
     val enabled = remember(refreshKey) { status.isEnabled() }
     val selected = remember(refreshKey) { status.isSelected() }
     val spacing = dimensionResource(R.dimen.spacing_medium)
-    Scaffold { padding ->
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.app_name)) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+            )
+        },
+    ) { padding ->
         Column(
             modifier = Modifier
                 .padding(padding)
@@ -43,8 +55,11 @@ fun HomeScreen(
                 .padding(spacing),
             verticalArrangement = Arrangement.spacedBy(spacing),
         ) {
-            Text(text = stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge)
-            Text(text = stringResource(R.string.tagline), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = stringResource(R.string.tagline),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             SetupCard(enabled, selected, status::openInputSettings, status::showPicker)
             TypingCard(
                 hapticsEnabled = settings.hapticsEnabled,

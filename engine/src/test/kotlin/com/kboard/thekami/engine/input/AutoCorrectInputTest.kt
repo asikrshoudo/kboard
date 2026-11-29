@@ -122,9 +122,26 @@ class AutoCorrectInputTest {
 
     @Test
     fun ignoredWordsAreNeverFixed() {
-        handler.ignoredCorrections = setOf("teh")
+        handler.applyIgnoredCorrections(setOf("teh"))
         type("teh ")
         assertEquals("teh ", editor.content)
+    }
+
+    @Test
+    fun loadingSavedWordsDoesNotForgetWordsRejectedInThisSession() {
+        type("teh ")
+        handler.onKey(backspace)
+        handler.applyIgnoredCorrections(setOf("dont"))
+        assertEquals(setOf("teh", "dont"), handler.ignoredCorrections)
+    }
+
+    @Test
+    fun clearingSavedWordsAllowsCorrectionsAgain() {
+        handler.applyIgnoredCorrections(setOf("teh"))
+        handler.applyIgnoredCorrections(emptySet())
+        assertTrue(handler.ignoredCorrections.isEmpty())
+        type("teh ")
+        assertEquals("the ", editor.content)
     }
 
     @Test

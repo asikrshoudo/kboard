@@ -141,12 +141,19 @@ class SuggestionProviderTest {
     }
 
     @Test
-    fun banglaCompletionsComeFromTheSeedWords() = runTest {
+    fun banglaKeepsTheSpellingAsTypedNextToTheBestCompletion() = runTest {
         val seed = LanguageSeed.parse("আমি আমার আমরা", "", "")
         assertEquals(
-            listOf("আমি", "আমার", "am"),
+            listOf("আমি", transliterate("am"), "am"),
             texts(before = "", latin = "am", seed = seed, language = Language.BANGLA_PHONETIC),
         )
+    }
+
+    @Test
+    fun aWordTheUserTypedBeatsASeedPair() = runTest {
+        val seed = LanguageSeed.parse("", "hello: apple", "")
+        store.addPair("hello", "zebra", uses = 1)
+        assertEquals(listOf("zebra", "apple"), texts("hello ", seed = seed))
     }
 
     private companion object {

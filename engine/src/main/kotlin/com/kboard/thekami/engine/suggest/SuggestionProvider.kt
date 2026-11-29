@@ -70,13 +70,14 @@ class SuggestionProvider(
             .forEach { board.add(it.word, Ranker.score(it, now) * PAIR_WEIGHT) }
         seed.followersOf(previous)
             .filter { it.startsWith(prefix) }
-            .forEachIndexed { rank, word -> board.add(word, seedScore(rank) * PAIR_WEIGHT) }
+            .forEachIndexed { rank, word -> board.add(word, seedScore(rank) * SEED_PAIR_WEIGHT) }
     }
 
     /**
-     * Two Bangla choices (completions first, then the spelling as typed, then an
-     * alternative spelling, one the user chose before if there is one) and the
-     * Latin text, for English words typed in Bangla mode.
+     * Two Bangla choices (the best completion, then the spelling as typed unless
+     * an alternative learned from the user's choices is known) and the Latin
+     * text, for English words typed in Bangla mode. Keeping the spelling as
+     * typed lets the user accept a word the seed list does not know.
      */
     private suspend fun banglaSuggestions(latin: String, seed: LanguageSeed): List<Suggestion> {
         val shown = PhoneticTransliterator.transliterate(latin)
@@ -88,15 +89,19 @@ class SuggestionProvider(
         val learnedVariant = store.statsOf(variants).maxByOrNull { Ranker.score(it, now) }?.word
         val completed = completions(shown, seed).ranked().filter { it != shown }
         val alternative = learnedVariant ?: variants.firstOrNull()
-        val bangla = (completed.take(2) + shown + listOfNotNull(alternative)).distinct().take(2)
+        val bangla = (completed.take(1) + shown + listOfNotNull(alternative)).distinct().take(BANGLA_CHOICES)
         return (bangla + latin).distinct().map { Suggestion(it) }
     }
 
     private companion object {
         const val MAX_SUGGESTIONS = 3
+        const val BANGLA_CHOICES = 2
         const val LOOKUP_LIMIT = 20
 
         /** A word that followed the previous word before counts this much more. */
         const val PAIR_WEIGHT = 2.0
+
+        /** Seed pairs stay below a word the user typed once (score 1.0). */
+        const val SEED_PAIR_WEIGHT = 1.5
     }
 }

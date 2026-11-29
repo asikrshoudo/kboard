@@ -45,11 +45,12 @@ internal class ToolbarStrip(private val view: View, private val style: KeyboardS
 
     fun inBand(y: Float): Boolean = y >= top && y < bottom
 
-    /** Returns true when the touch is on the toggle or, while open, on a toolbar button. */
+    /** Returns true when the touch is on the toggle, a button, or the open panel. */
     fun touchDown(pointerId: Int, x: Float, y: Float): Boolean {
         val touched = cellAt(x)
-        val onButton = touched == TOGGLE_CELL || (isOpen && touched in FIRST_ACTION_CELL until firstFreeCell())
-        val consumed = inBand(y) && onButton
+        // One finger at a time: a second finger must not steal the first one's tap.
+        val consumed = pointerDown == NO_POINTER && inBand(y) &&
+            (touched == TOGGLE_CELL || isOpen || touched in FIRST_ACTION_CELL until firstFreeCell())
         if (consumed) {
             pointerDown = pointerId
             cellDown = touched
@@ -58,22 +59,31 @@ internal class ToolbarStrip(private val view: View, private val style: KeyboardS
         return consumed
     }
 
-    /** The tapped toolbar button, or null. Tapping the toggle opens or closes the toolbar. */
-    fun touchUp(pointerId: Int, x: Float): ToolbarAction? {
+    /** The tapped button, or null. Tapping the toggle or the open panel closes or opens it. */
+    fun touchUp(pointerId: Int, x: Float, y: Float): ToolbarAction? {
         if (pointerId != pointerDown) return null
-        val tapped = cellDown.takeIf { it == cellAt(x) }
-        cancelTouch()
+        val tapped = cellDown.takeIf { inBand(y) && it == cellAt(x) }
+        cancelTouch(pointerId)
         return when {
             tapped == TOGGLE_CELL -> {
                 toggle()
                 null
             }
-            tapped != null -> actions[tapped - FIRST_ACTION_CELL]
+            tapped != null && isOpen && tapped in FIRST_ACTION_CELL until firstFreeCell() ->
+                actions[tapped - FIRST_ACTION_CELL]
+
+            // No dead zone: a tap on the rest of the panel dismisses it.
+            tapped != null && isOpen -> {
+                toggle()
+                null
+            }
             else -> null
         }
     }
 
-    fun cancelTouch() {
+    /** Cancels [pointerId], or every touch when called without an id (on a layout change). */
+    fun cancelTouch(pointerId: Int = NO_POINTER) {
+        if (pointerId != NO_POINTER && pointerId != pointerDown) return
         pointerDown = NO_POINTER
         cellDown = NO_CELL
         view.invalidate()

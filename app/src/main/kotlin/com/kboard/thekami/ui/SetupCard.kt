@@ -2,10 +2,12 @@ package com.kboard.thekami.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import com.kboard.thekami.R
@@ -45,7 +47,18 @@ private fun StepRow(title: String, description: String, action: String, state: S
         Text(text = title, style = MaterialTheme.typography.titleSmall)
         Text(text = description, style = MaterialTheme.typography.bodyMedium)
         if (state == StepState.DONE) {
-            Text(text = stringResource(R.string.step_done), color = MaterialTheme.colorScheme.primary)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.step_check),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = stringResource(R.string.step_done),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
         } else {
             FilledTonalButton(onClick = onClick, enabled = state == StepState.ACTIVE) {
                 Text(action)

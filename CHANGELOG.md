@@ -45,3 +45,30 @@ had a public release yet.
 - Choice of what holding the space bar does: switch language, choose another
   keyboard, or nothing.
 - Documentation: `docs/status.md` lists what works and what is planned.
+- Compose previews for the settings cards, so layout changes can be inspected
+  without running the app.
+
+### Changed
+
+- The companion app uses a top app bar, softer cards and clearer row heights;
+  the layout preview now shows labelled keys and a number row when enabled.
+- Keyboard colours follow a Material 3 palette in both light and dark themes,
+  with a divider between the suggestion strip and the keys.
+- Held backspace waits briefly before refreshing suggestions, so the strip no
+  longer flickers on every repeat.
+
+### Fixed
+
+- Settings survive a temporary DataStore read failure instead of freezing the
+  keyboard on defaults.
+- Rejected autocorrections are no longer forgotten when settings are refreshed;
+  clearing them in the app still works.
+- Numbers, phone numbers and dates no longer show word suggestions.
+- Composing text is finished when switching fields or closing the keyboard.
+- Sliding off a key cancels its press, and a second finger no longer steals a
+  suggestion or toolbar tap. Tapping an open toolbar panel now dismisses it.
+- Words typed out beat seed word pairs in the suggestion ranking, and Bangla
+  suggestions keep the spelling as typed.
+- Uppercase multi-letter phonetic rules (`KH`, `TH`, `SH`) map to the right
+  letters, all-capital contractions are left alone, and punctuation-only tokens
+  are not learned.

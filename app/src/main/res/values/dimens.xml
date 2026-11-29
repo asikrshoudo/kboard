@@ -2,4 +2,6 @@
 <resources>
     <dimen name="spacing_small">8dp</dimen>
     <dimen name="spacing_medium">16dp</dimen>
+    <dimen name="min_row_height">56dp</dimen>
+    <dimen name="min_radio_row_height">48dp</dimen>
 </resources>

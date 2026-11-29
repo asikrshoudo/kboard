@@ -50,11 +50,13 @@ class KeyInputHandler(
         }
 
     /** Lowercase words the user undid a correction for. They are never corrected again. */
-    var ignoredCorrections: Set<String>
-        get() = autoCorrect.ignored
-        set(value) {
-            autoCorrect.ignored = value
-        }
+    val ignoredCorrections: Set<String> get() = autoCorrect.ignored
+
+    /**
+     * Applies the words saved in settings. Rejections made in this session are
+     * kept until their write reaches settings, and a real reset can clear them.
+     */
+    fun applyIgnoredCorrections(words: Set<String>) = autoCorrect.setSavedIgnored(words)
 
     /** The Latin letters of the Bangla word being typed, empty when there is none. */
     val composingLatin: String get() = composer.latin

@@ -14,6 +14,9 @@ import com.kboard.thekami.engine.layout.PlacedKey
  * fast two-thumb typing works. The one exception is the space bar while holding
  * it does something: it is typed when the finger lifts, because only then is it
  * known that this was not a long press.
+ *
+ * A finger that slides off what it pressed cancels that press. The transparent
+ * area above the strip reports an unconsumed touch so the app below can use it.
  */
 internal class KeyboardTouch(
     private val view: View,
@@ -36,12 +39,26 @@ internal class KeyboardTouch(
     private var deferredSpacePointer = NO_POINTER
     private var deferredSpace: Key? = null
 
-    fun onTouch(event: MotionEvent) {
-        when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> down(event, event.actionIndex)
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> up(event, event.actionIndex)
-            MotionEvent.ACTION_CANCEL -> reset()
+    /** Returns true when the keyboard used this event. */
+    fun onTouch(event: MotionEvent): Boolean = when (event.actionMasked) {
+        MotionEvent.ACTION_DOWN -> down(event, event.actionIndex)
+        MotionEvent.ACTION_POINTER_DOWN -> {
+            down(event, event.actionIndex)
+            true
         }
+        MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
+            up(event, event.actionIndex)
+            true
+        }
+        MotionEvent.ACTION_MOVE -> {
+            move(event)
+            true
+        }
+        MotionEvent.ACTION_CANCEL -> {
+            reset()
+            false
+        }
+        else -> false
     }
 
     /** Forgets every finger and timer, for when the keys change or the view goes away. */
@@ -55,22 +72,25 @@ internal class KeyboardTouch(
         toolbar.cancelTouch()
     }
 
-    private fun down(event: MotionEvent, index: Int) {
+    private fun down(event: MotionEvent, index: Int): Boolean {
         val x = event.getX(index)
         val y = event.getY(index)
         val pointerId = event.getPointerId(index)
         if (toolbar.inBand(y)) {
-            val offset = toolbar.buttonWidth
-            if (!toolbar.touchDown(pointerId, x, y) && !toolbar.isOpen) {
-                strip.touchDown(pointerId, x - offset, y, view.width - offset)
-            }
-            return
+            if (toolbar.touchDown(pointerId, x, y)) return true
+            // An open toolbar covers the whole strip; there is nothing else to tap.
+            if (toolbar.isOpen) return true
+            return strip.touchDown(pointerId, x - toolbar.buttonWidth, y, stripWidth)
         }
-        val placed = LayoutGeometry.keyAt(placedKeys, x - style.edgePadding, y - style.previewHeadroom) ?: return
+        val placed = LayoutGeometry.keyAt(placedKeys, x - style.edgePadding, y - style.previewHeadroom)
+            ?: return false
         held.put(pointerId, placed)
         view.invalidate()
         pressKey(pointerId, placed.key)
+        return true
     }
+
+    private val stripWidth: Float get() = (view.width - toolbar.buttonWidth).coerceAtLeast(0f)
 
     private fun pressKey(pointerId: Int, key: Key) {
         val isSpace = key is Key.Control && key.action == ControlAction.SPACE
@@ -87,12 +107,27 @@ internal class KeyboardTouch(
     private fun up(event: MotionEvent, index: Int) {
         val pointerId = event.getPointerId(index)
         val x = event.getX(index)
-        val offset = toolbar.buttonWidth
-        toolbar.touchUp(pointerId, x)?.let { listener.onToolbarAction(it) }
-        strip.touchUp(pointerId, x - offset, view.width - offset)?.let { listener.onSuggestionPick(it) }
+        val y = event.getY(index)
+        toolbar.touchUp(pointerId, x, y)?.let(listener::onToolbarAction)
+        strip.touchUp(pointerId, x - toolbar.buttonWidth, y, stripWidth)?.let(listener::onSuggestionPick)
         releaseKey(pointerId)
         held.remove(pointerId)
         view.invalidate()
+    }
+
+    private fun move(event: MotionEvent) {
+        for (index in 0 until event.pointerCount) {
+            val pointerId = event.getPointerId(index)
+            val x = event.getX(index) - style.edgePadding
+            val y = event.getY(index)
+            val placed = held[pointerId]
+            if (placed != null && !placed.bounds.contains(x, y - style.previewHeadroom)) {
+                // Sliding off a key stops repeats and long presses, and does not type.
+                cancelPointer(pointerId)
+            }
+            if (!strip.inBand(y)) strip.cancelTouch(pointerId)
+            if (!toolbar.inBand(y)) toolbar.cancelTouch(pointerId)
+        }
     }
 
     private fun releaseKey(pointerId: Int) {
@@ -103,6 +138,18 @@ internal class KeyboardTouch(
             if (!wasLongPress) deferredSpace?.let { listener.onKeyPress(it) }
             deferredSpace = null
         }
+    }
+
+    private fun cancelPointer(pointerId: Int) {
+        repeater.stopIfHeldBy(pointerId)
+        // A space that slides off must not be typed on the way out.
+        if (pointerId == deferredSpacePointer) {
+            longPress.cancel()
+            deferredSpacePointer = NO_POINTER
+            deferredSpace = null
+        }
+        held.remove(pointerId)
+        view.invalidate()
     }
 
     private companion object {

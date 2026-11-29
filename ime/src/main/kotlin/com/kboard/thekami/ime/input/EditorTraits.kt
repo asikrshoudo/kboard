@@ -43,10 +43,15 @@ internal object EditorTraits {
         }
     }
 
-    /** True when the app asked for no suggestions or corrections in this field. */
-    fun wantsNoSuggestions(inputType: Int): Boolean =
-        inputClass(inputType) == InputType.TYPE_CLASS_TEXT &&
+    /**
+     * True when the app asked for no suggestions, or the field is numeric, a
+     * phone number or a date. Words in those fields are never useful.
+     */
+    fun wantsNoSuggestions(inputType: Int): Boolean {
+        val inputClass = inputClass(inputType)
+        return (inputClass != InputType.TYPE_CLASS_TEXT && inputClass != InputType.TYPE_CLASS_NULL) ||
             (inputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0
+    }
 
     /** True when the app asked keyboards not to learn from this field. */
     fun noPersonalizedLearning(imeOptions: Int): Boolean =

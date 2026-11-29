@@ -14,21 +14,31 @@ internal class InputConnectionEditor(
     private val connection: () -> InputConnection?,
     private val editorInfo: () -> EditorInfo?,
 ) : TextEditor {
+    // Remembered so a composing region can be closed in the field we just left.
+    private var lastConnection: InputConnection? = null
+
+    private fun current(): InputConnection? = connection()?.also { lastConnection = it }
+
+    /** Closes any composing region in the previous field, before its connection is replaced. */
+    fun finishPreviousComposing() {
+        lastConnection?.finishComposingText()
+        lastConnection = null
+    }
 
     override fun commitText(text: String) {
-        connection()?.commitText(text, CURSOR_AFTER_TEXT)
+        current()?.commitText(text, CURSOR_AFTER_TEXT)
     }
 
     override fun setComposingText(text: String) {
-        connection()?.setComposingText(text, CURSOR_AFTER_TEXT)
+        current()?.setComposingText(text, CURSOR_AFTER_TEXT)
     }
 
     override fun finishComposing() {
-        connection()?.finishComposingText()
+        current()?.finishComposingText()
     }
 
     override fun replaceBeforeCursor(deleteLength: Int, text: String) {
-        val input = connection() ?: return
+        val input = current() ?: return
         input.beginBatchEdit()
         input.deleteSurroundingText(deleteLength, 0)
         input.commitText(text, CURSOR_AFTER_TEXT)
@@ -36,7 +46,7 @@ internal class InputConnectionEditor(
     }
 
     override fun deleteBackward() {
-        val input = connection() ?: return
+        val input = current() ?: return
         if (input.getSelectedText(NO_FLAGS).isNullOrEmpty()) {
             // Code points, so emoji and other surrogate pairs are removed whole.
             input.deleteSurroundingTextInCodePoints(1, 0)
@@ -46,10 +56,10 @@ internal class InputConnectionEditor(
     }
 
     override fun textBeforeCursor(length: Int): String? =
-        connection()?.getTextBeforeCursor(length, NO_FLAGS)?.toString()
+        current()?.getTextBeforeCursor(length, NO_FLAGS)?.toString()
 
     override fun performEnter() {
-        val input = connection() ?: return
+        val input = current() ?: return
         val options = editorInfo()?.imeOptions ?: 0
         val action = options and EditorInfo.IME_MASK_ACTION
         val hasAction = action != EditorInfo.IME_ACTION_NONE &&

@@ -3,6 +3,7 @@ package com.kboard.thekami.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -16,11 +17,12 @@ import com.kboard.thekami.R
 @Composable
 fun SwitchRow(title: String, description: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Row(
+        modifier = Modifier.heightIn(min = dimensionResource(R.dimen.min_row_height)),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_medium)),
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title)
+            Text(text = title, style = MaterialTheme.typography.titleSmall)
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodyMedium,

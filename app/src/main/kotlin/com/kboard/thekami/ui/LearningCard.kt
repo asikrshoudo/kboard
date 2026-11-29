@@ -1,6 +1,8 @@
 package com.kboard.thekami.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -11,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.kboard.thekami.R
 
 /** Controls for what Kboard learns: incognito mode and deleting everything learned. */
@@ -25,7 +28,11 @@ fun LearningCard(incognito: Boolean, onIncognitoChange: (Boolean) -> Unit, onRes
             onCheckedChange = onIncognitoChange,
         )
         Text(text = stringResource(R.string.reset_description), style = MaterialTheme.typography.bodyMedium)
-        OutlinedButton(onClick = { confirming = true }) {
+        OutlinedButton(
+            onClick = { confirming = true },
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+        ) {
             Text(stringResource(R.string.reset_title))
         }
     }
@@ -40,6 +47,7 @@ fun LearningCard(incognito: Boolean, onIncognitoChange: (Boolean) -> Unit, onRes
                         onReset()
                         confirming = false
                     },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 ) { Text(stringResource(R.string.reset_confirm)) }
             },
             dismissButton = {

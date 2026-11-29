@@ -18,9 +18,10 @@ being checked on a real device.
 - Optional number row, keyboard height from 80 to 140 percent, and key preview
   bubbles that can be turned off
 - Suggestion strip: a small hand-picked word list for English and Bangla, plus
-  words learned from your own typing (frequency, recency, word pairs). Bangla
-  spelling alternatives. Each suggestion fades in place on its own, and the
-  animation follows the system animation setting
+  words learned from your own typing (frequency, recency, word pairs). Words you
+  typed out rank above seed pairs, and Bangla suggestions keep the spelling you
+  typed. No suggestions in number, phone or date fields. Each suggestion fades
+  in place on its own, and the animation follows the system animation setting
 - English autocorrect for well-known typos and missing apostrophes. Backspace
   right after a correction undoes it, and that word is never changed again
 - A different vibration for each kind of key, optional key sounds with a volume
@@ -28,7 +29,8 @@ being checked on a real device.
 - Choosing what holding the space bar does: switch language, choose another
   keyboard, or nothing
 - Companion app (Material 3): setup guide, haptics, sound, autocorrect, layout,
-  gestures, incognito mode, and deleting everything learned
+  gestures, incognito mode, and deleting everything learned. It has a top app
+  bar, labelled keyboard preview and Compose previews for design-time checks
 - GitHub Actions: build, unit tests, Lint and Detekt on every push, a check that
   the APK asks for no internet permission, and signed APK and AAB releases
 

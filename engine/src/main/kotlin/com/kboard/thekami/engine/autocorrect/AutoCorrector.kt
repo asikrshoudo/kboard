@@ -17,11 +17,14 @@ class AutoCorrector(private val ignored: () -> Set<String>) {
         return fix?.let { matchCase(word, it) }?.takeIf { it != word }
     }
 
-    /** Keeps the typed capitalization: teh -> the, Teh -> The, TEH -> THE. */
-    private fun matchCase(typed: String, fix: String): String = when {
-        typed.length > 1 && typed.all { it.isUpperCase() } -> fix.uppercase()
-        typed.first().isUpperCase() -> fix.replaceFirstChar { it.uppercase() }
-        else -> fix
+    /** Keeps the typed capitalization: teh -> the, Teh -> The, TEH -> THE, I'M -> I'M. */
+    private fun matchCase(typed: String, fix: String): String {
+        val letters = typed.filter { it.isLetter() }
+        return when {
+            letters.size > 1 && letters.all { it.isUpperCase() } -> fix.uppercase()
+            typed.firstOrNull()?.isUpperCase() == true -> fix.replaceFirstChar { it.uppercase() }
+            else -> fix
+        }
     }
 
     private companion object {

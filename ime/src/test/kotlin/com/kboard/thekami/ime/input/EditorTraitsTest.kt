@@ -49,6 +49,12 @@ class EditorTraitsTest {
     }
 
     @Test
+    fun numberAndPhoneFieldsGetNoSuggestions() {
+        assertTrue(EditorTraits.wantsNoSuggestions(InputType.TYPE_CLASS_NUMBER))
+        assertTrue(EditorTraits.wantsNoSuggestions(InputType.TYPE_CLASS_PHONE))
+    }
+
+    @Test
     fun theOptOutFlagIsDetected() {
         val withFlag = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING or EditorInfo.IME_ACTION_SEND
         assertTrue(EditorTraits.noPersonalizedLearning(withFlag))

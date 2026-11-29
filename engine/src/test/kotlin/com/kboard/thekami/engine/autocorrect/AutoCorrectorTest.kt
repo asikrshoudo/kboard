@@ -22,6 +22,8 @@ class AutoCorrectorTest {
         assertEquals("The", fix("Teh"))
         assertEquals("THE", fix("TEH"))
         assertEquals("I'm", fix("Im"))
+        // Already correct: an all-caps contraction must not lose its last capital.
+        assertNull(fix("I'M"))
     }
 
     @Test

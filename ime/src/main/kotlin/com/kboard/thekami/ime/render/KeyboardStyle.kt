@@ -35,6 +35,7 @@ internal class KeyboardStyle(context: Context) {
     val controlPaint: Paint = fill(context.getColor(R.color.kb_control_key))
     val pressedPaint: Paint = fill(context.getColor(R.color.kb_key_pressed))
     val previewPaint: Paint = fill(context.getColor(R.color.kb_preview))
+    val dividerPaint: Paint = fill(context.getColor(R.color.kb_divider))
 
     private val textColor: Int = context.getColor(R.color.kb_text)
     val textPaint: Paint = textPaint(R.dimen.kb_text_size)
