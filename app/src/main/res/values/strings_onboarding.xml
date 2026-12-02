@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onb_hello">Hello, typer.</string>
+    <string name="onb_intro">I\'m Kboard.</string>
+    <string name="onb_story">A keyboard that learns how you type, not how everyone types.</string>
+    <string name="onb_privacy">No internet. No tracking. Your words stay on your phone.</string>
+
+    <string name="onb_language_title">What do you type in?</string>
+    <string name="onb_language_subtitle">You can switch languages any time from the keyboard.</string>
+    <string name="onb_language_english_hint">Standard English typing, with suggestions and autocorrect.</string>
+    <string name="onb_language_bangla_hint">Type with English letters and get বাংলা. Phonetic, so there is no new layout to learn.</string>
+
+    <string name="onb_theme_title">Pick a look</string>
+    <string name="onb_theme_subtitle">Your keyboard changes right away. Open any text field to see it.</string>
+
+    <string name="onb_size_title">Fit it to your thumbs</string>
+    <string name="onb_size_subtitle">Drag to resize the keys. Add a number row if you like.</string>
+
+    <string name="onb_enable_title">Turn Kboard on</string>
+    <string name="onb_enable_subtitle">Two quick steps, then you are typing.</string>
+    <string name="onb_skip">Skip for now</string>
+
+    <string name="onb_done_title">You\'re all set</string>
+    <string name="onb_done_subtitle">Tap the field and try your new keyboard.</string>
+
+    <string name="onb_next">Next</string>
+    <string name="onb_finish">Finish</string>
+
+    <string name="keyboard_theme_title">Keyboard theme</string>
+    <string name="keyboard_theme_system">System</string>
+    <string name="keyboard_theme_light">Light</string>
+    <string name="keyboard_theme_dark">Dark</string>
+    <string name="keyboard_theme_amoled">AMOLED</string>
+</resources>

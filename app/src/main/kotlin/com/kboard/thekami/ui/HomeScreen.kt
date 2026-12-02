@@ -22,10 +22,10 @@ import com.kboard.thekami.data.settings.KeyboardSettings
 import com.kboard.thekami.setup.KeyboardStatus
 
 /**
- * The only screen. [refreshKey] changes every time the app returns to the
- * foreground, so the setup steps re-check the system state. The layout card
- * sits next to the "Try it" field so a changed layout can be seen on the real
- * keyboard right away.
+ * The home screen, shown once the welcome flow is done. [refreshKey] changes
+ * every time the app returns to the foreground, so the setup steps re-check the
+ * system state. The layout card sits next to the "Try it" field so a changed
+ * layout can be seen on the real keyboard right away.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,6 +70,7 @@ fun HomeScreen(
                 onAutocorrectChange = actions.onAutocorrectChange,
             )
             SoundCard(settings.sound, actions.sound)
+            ThemeCard(settings.appearance.theme, actions.onThemeChange)
             LayoutCard(settings.appearance, actions.layout)
             GesturesCard(settings.behavior.spaceLongPress, actions.gestures)
             TryItCard()

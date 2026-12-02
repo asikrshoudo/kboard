@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="onb_padding">24dp</dimen>
+    <dimen name="onb_button_size">64dp</dimen>
+    <dimen name="onb_dot_size">12dp</dimen>
+    <dimen name="onb_progress_dot">8dp</dimen>
+    <dimen name="onb_progress_active">24dp</dimen>
+    <dimen name="onb_card_radius">20dp</dimen>
+    <dimen name="onb_card_border">2dp</dimen>
+    <dimen name="onb_swatch_height">72dp</dimen>
+    <dimen name="onb_swatch_radius">12dp</dimen>
+    <dimen name="onb_blur">32dp</dimen>
+    <dimen name="onb_arrow_stroke">3dp</dimen>
+</resources>

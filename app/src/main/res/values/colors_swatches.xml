@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="swatch_light_bg">#FFF3EDF7</color>
+    <color name="swatch_light_key">#FFFFFFFF</color>
+    <color name="swatch_dark_bg">#FF131316</color>
+    <color name="swatch_dark_key">#FF2B2930</color>
+    <color name="swatch_amoled_bg">#FF000000</color>
+    <color name="swatch_amoled_key">#FF1B1B1F</color>
+</resources>
