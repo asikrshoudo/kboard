@@ -19,6 +19,10 @@ class AppearanceEditor internal constructor(private val store: DataStore<Prefere
         store.edit { it[PreferenceKeys.KEY_PREVIEW_ENABLED] = enabled }
     }
 
+    suspend fun setTheme(theme: ThemeMode) {
+        store.edit { it[PreferenceKeys.THEME_MODE] = theme.id }
+    }
+
     internal companion object {
         fun read(preferences: Preferences): KeyboardAppearance {
             val defaults = KeyboardAppearance()
@@ -26,6 +30,7 @@ class AppearanceEditor internal constructor(private val store: DataStore<Prefere
                 numberRowEnabled = preferences[PreferenceKeys.NUMBER_ROW_ENABLED] ?: defaults.numberRowEnabled,
                 heightPercent = clampHeight(preferences[PreferenceKeys.HEIGHT_PERCENT] ?: defaults.heightPercent),
                 keyPreviewEnabled = preferences[PreferenceKeys.KEY_PREVIEW_ENABLED] ?: defaults.keyPreviewEnabled,
+                theme = ThemeMode.fromId(preferences[PreferenceKeys.THEME_MODE]),
             )
         }
 

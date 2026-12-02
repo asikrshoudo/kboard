@@ -5,6 +5,7 @@ data class KeyboardAppearance(
     val numberRowEnabled: Boolean = false,
     val heightPercent: Int = DEFAULT_HEIGHT_PERCENT,
     val keyPreviewEnabled: Boolean = true,
+    val theme: ThemeMode = ThemeMode.SYSTEM,
 ) {
     companion object {
         const val MIN_HEIGHT_PERCENT = 80

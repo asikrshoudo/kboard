@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.view.MotionEvent
 import android.view.View
+import com.kboard.thekami.data.settings.ThemeMode
 import com.kboard.thekami.engine.layout.KeyboardLayout
 import com.kboard.thekami.engine.layout.LayoutGeometry
 import kotlin.math.roundToInt
@@ -34,6 +35,15 @@ internal class KeyboardView(
     private var layout = initialLayout
     private var rowSlots = initialLayout.rows.size
     private var contentWidth = 0f
+
+    /** Colors of the keys; changing it repaints the keyboard. */
+    var theme: ThemeMode = ThemeMode.SYSTEM
+        set(value) {
+            if (field == value) return
+            field = value
+            style.applyTheme(value)
+            invalidate()
+        }
 
     var shiftActive: Boolean = false
         set(value) {

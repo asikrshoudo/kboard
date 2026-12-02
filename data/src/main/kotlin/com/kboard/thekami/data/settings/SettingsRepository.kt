@@ -44,6 +44,7 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
                 incognitoEnabled = preferences[PreferenceKeys.INCOGNITO_ENABLED] ?: DEFAULTS.incognitoEnabled,
                 autocorrectEnabled = preferences[PreferenceKeys.AUTOCORRECT_ENABLED] ?: DEFAULTS.autocorrectEnabled,
                 ignoredCorrections = preferences[PreferenceKeys.IGNORED_CORRECTIONS] ?: DEFAULTS.ignoredCorrections,
+                onboardingDone = preferences[PreferenceKeys.ONBOARDING_DONE] ?: DEFAULTS.onboardingDone,
                 appearance = AppearanceEditor.read(preferences),
                 sound = SoundEditor.read(preferences),
                 behavior = BehaviorEditor.read(preferences),
@@ -64,6 +65,10 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
 
     suspend fun setAutocorrectEnabled(enabled: Boolean) {
         store.edit { it[PreferenceKeys.AUTOCORRECT_ENABLED] = enabled }
+    }
+
+    suspend fun setOnboardingDone(done: Boolean) {
+        store.edit { it[PreferenceKeys.ONBOARDING_DONE] = done }
     }
 
     /** Remembers that the user wants [word] left alone. */

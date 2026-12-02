@@ -15,7 +15,9 @@ internal object PreferenceKeys {
     val NUMBER_ROW_ENABLED = booleanPreferencesKey("number_row_enabled")
     val HEIGHT_PERCENT = intPreferencesKey("keyboard_height_percent")
     val KEY_PREVIEW_ENABLED = booleanPreferencesKey("key_preview_enabled")
+    val THEME_MODE = stringPreferencesKey("theme_mode")
     val SOUND_ENABLED = booleanPreferencesKey("sound_enabled")
     val SOUND_VOLUME_PERCENT = intPreferencesKey("sound_volume_percent")
     val SPACE_LONG_PRESS = stringPreferencesKey("space_long_press")
+    val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
 }

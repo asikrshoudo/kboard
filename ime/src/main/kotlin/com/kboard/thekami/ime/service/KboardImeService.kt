@@ -209,6 +209,7 @@ class KboardImeService : InputMethodService() {
         )
         view.heightPercent = appearance.heightPercent
         view.keyPreviewEnabled = appearance.keyPreviewEnabled
+        view.theme = appearance.theme
         view.spaceLongPressEnabled = behavior.spaceLongPress != SpaceLongPress.NOTHING
         view.shiftActive = inputHandler.shifted
         view.spaceLabel = inputHandler.language.nativeName

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="kb_amoled_background">#FF000000</color>
+    <color name="kb_amoled_key">#FF1B1B1F</color>
+    <color name="kb_amoled_control_key">#FF0E0E10</color>
+    <color name="kb_amoled_divider">#FF2A2830</color>
+</resources>
