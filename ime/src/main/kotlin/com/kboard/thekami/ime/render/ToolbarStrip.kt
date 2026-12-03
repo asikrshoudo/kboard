@@ -33,6 +33,7 @@ internal class ToolbarStrip(private val view: View, private val style: KeyboardS
     private val top = (style.previewHeadroom - style.stripHeight).toFloat()
     private val bottom = style.previewHeadroom.toFloat()
     private val actions = ToolbarAction.entries
+    private val firstFreeCell = FIRST_ACTION_CELL + actions.size
     private val actionIcons = actions.map { toolbarIcon(view, it.icon, style.textColor) }
     private val gridIcon = toolbarIcon(view, R.drawable.kb_ic_toolbar, style.textColor)
     private val closeIcon = toolbarIcon(view, R.drawable.kb_ic_close, style.textColor)
@@ -60,7 +61,7 @@ internal class ToolbarStrip(private val view: View, private val style: KeyboardS
         val touched = cellAt(x)
         // One finger at a time: a second finger must not steal the first one's tap.
         val consumed = pointerDown == NO_POINTER && inBand(y) &&
-            (touched == TOGGLE_CELL || isOpen || touched in FIRST_ACTION_CELL until firstFreeCell())
+            (touched == TOGGLE_CELL || isOpen || touched in FIRST_ACTION_CELL until firstFreeCell)
         if (consumed) {
             pointerDown = pointerId
             cellDown = touched
@@ -79,7 +80,7 @@ internal class ToolbarStrip(private val view: View, private val style: KeyboardS
                 toggle()
                 null
             }
-            tapped != null && isOpen && tapped in FIRST_ACTION_CELL until firstFreeCell() ->
+            tapped != null && isOpen && tapped in FIRST_ACTION_CELL until firstFreeCell ->
                 actions[tapped - FIRST_ACTION_CELL]
 
             // No dead zone: a tap on the rest of the panel dismisses it.
@@ -106,8 +107,6 @@ internal class ToolbarStrip(private val view: View, private val style: KeyboardS
         drawCell(canvas, if (isOpen) closeIcon else gridIcon, TOGGLE_CELL, MAX_ALPHA.roundToInt())
         if (now - startedAtMs < style.stripAnimationMs) view.postInvalidateOnAnimation()
     }
-
-    private fun firstFreeCell(): Int = FIRST_ACTION_CELL + actions.size
 
     private fun cellAt(x: Float): Int = (x / buttonWidth).toInt()
 

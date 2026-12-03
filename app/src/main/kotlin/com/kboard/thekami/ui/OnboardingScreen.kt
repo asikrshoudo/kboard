@@ -2,6 +2,8 @@ package com.kboard.thekami.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -45,6 +47,18 @@ private const val STEP_MS = 450
 private const val SLIDE_DIVISOR = 6
 private const val POLL_MS = 600L
 
+/** What the system says about Kboard right now. */
+private class KeyboardState(
+    val status: KeyboardStatus,
+    val enabled: Boolean = false,
+    val selected: Boolean = false,
+) {
+    val ready: Boolean get() = enabled && selected
+}
+
+/** Whether the typed greeting has finished, and how to say so. */
+private class WelcomeState(val done: Boolean, val onDone: () -> Unit)
+
 /**
  * The first-run flow: typed greeting, then language, theme, size and turning
  * the keyboard on. [refreshKey] changes whenever the app returns to the
@@ -59,31 +73,12 @@ fun OnboardingScreen(
 ) {
     var stepIndex by rememberSaveable { mutableIntStateOf(0) }
     var welcomeDone by rememberSaveable { mutableStateOf(false) }
-    var enabled by remember { mutableStateOf(false) }
-    var selected by remember { mutableStateOf(false) }
     val step = Step.entries[stepIndex]
-    val ready = enabled && selected
-
-    LaunchedEffect(step, refreshKey) {
-        if (step == Step.ENABLE) {
-            while (true) {
-                enabled = status.isEnabled()
-                selected = status.isSelected()
-                delay(POLL_MS)
-            }
-        }
-    }
+    val keyboard = rememberKeyboardState(status, refreshKey, polling = step == Step.ENABLE)
+    val welcome = WelcomeState(welcomeDone) { welcomeDone = true }
     BackHandler(enabled = stepIndex > 0) { stepIndex-- }
 
     val buttonVisible = step != Step.WELCOME || welcomeDone
-    val canAdvance = when (step) {
-        Step.WELCOME -> welcomeDone
-        Step.ENABLE -> ready
-        else -> true
-    }
-    val isLast = step == Step.DONE
-    val showSkip = step == Step.ENABLE && !ready
-
     Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         OnboardingBackground(blurred = buttonVisible)
         Column(
@@ -99,42 +94,97 @@ fun OnboardingScreen(
             AnimatedContent(
                 targetState = step,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                transitionSpec = {
-                    (fadeIn(tween(STEP_MS)) + slideInHorizontally(tween(STEP_MS)) { it / SLIDE_DIVISOR }) togetherWith
-                        (fadeOut(tween(STEP_MS / 2)) + slideOutHorizontally(tween(STEP_MS)) { -it / SLIDE_DIVISOR })
-                },
+                transitionSpec = { stepTransition() },
                 label = "onboardingStep",
             ) { target ->
-                when (target) {
-                    Step.WELCOME -> WelcomeStep(animate = !welcomeDone, onFinished = { welcomeDone = true })
-                    Step.LANGUAGE -> LanguageStep(
-                        selected = Language.fromId(settings.languageId),
-                        onSelect = { actions.onLanguageChange(it.id) },
-                    )
-                    Step.THEME -> ThemeStep(settings.appearance.theme, actions.onThemeChange)
-                    Step.SIZE -> SizeStep(settings.appearance, actions.onHeightChange, actions.onNumberRowChange)
-                    Step.ENABLE -> EnableStep(enabled, selected, status::openInputSettings, status::showPicker)
-                    Step.DONE -> DoneStep()
-                }
+                StepContent(target, keyboard, settings, actions, welcome)
             }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (showSkip) {
-                    TextButton(onClick = { stepIndex++ }) { Text(stringResource(R.string.onb_skip)) }
-                } else {
-                    Spacer(modifier = Modifier)
-                }
-                NextButton(
-                    visible = buttonVisible,
-                    enabled = canAdvance,
-                    finish = isLast,
-                    label = stringResource(if (isLast) R.string.onb_finish else R.string.onb_next),
-                    onClick = { if (isLast) actions.onFinish() else stepIndex++ },
-                )
-            }
+            OnboardingFooter(
+                step = step,
+                visible = buttonVisible,
+                canAdvance = canAdvance(step, welcomeDone, keyboard.ready),
+                onNext = { if (step == Step.DONE) actions.onFinish() else stepIndex++ },
+                onSkip = { stepIndex++ },
+            )
         }
     }
 }
+
+/** Reads the system state, and keeps re-reading it every moment while [polling] is true. */
+@Composable
+private fun rememberKeyboardState(status: KeyboardStatus, refreshKey: Int, polling: Boolean): KeyboardState {
+    var state by remember { mutableStateOf(KeyboardState(status)) }
+    LaunchedEffect(polling, refreshKey) {
+        while (polling) {
+            state = KeyboardState(status, status.isEnabled(), status.isSelected())
+            delay(POLL_MS)
+        }
+    }
+    return state
+}
+
+@Composable
+private fun StepContent(
+    step: Step,
+    keyboard: KeyboardState,
+    settings: KeyboardSettings,
+    actions: OnboardingActions,
+    welcome: WelcomeState,
+) {
+    when (step) {
+        Step.WELCOME -> WelcomeStep(animate = !welcome.done, onFinished = welcome.onDone)
+        Step.LANGUAGE -> LanguageStep(
+            selected = Language.fromId(settings.languageId),
+            onSelect = { actions.onLanguageChange(it.id) },
+        )
+        Step.THEME -> ThemeStep(settings.appearance.theme, actions.onThemeChange)
+        Step.SIZE -> SizeStep(settings.appearance, actions.onHeightChange, actions.onNumberRowChange)
+        Step.ENABLE -> EnableStep(
+            enabled = keyboard.enabled,
+            selected = keyboard.selected,
+            onEnable = keyboard.status::openInputSettings,
+            onSelect = keyboard.status::showPicker,
+        )
+        Step.DONE -> DoneStep()
+    }
+}
+
+@Composable
+private fun OnboardingFooter(
+    step: Step,
+    visible: Boolean,
+    canAdvance: Boolean,
+    onNext: () -> Unit,
+    onSkip: () -> Unit,
+) {
+    val isLast = step == Step.DONE
+    val showSkip = step == Step.ENABLE && !canAdvance
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (showSkip) {
+            TextButton(onClick = onSkip) { Text(stringResource(R.string.onb_skip)) }
+        } else {
+            Spacer(modifier = Modifier)
+        }
+        NextButton(
+            visible = visible,
+            enabled = canAdvance,
+            finish = isLast,
+            label = stringResource(if (isLast) R.string.onb_finish else R.string.onb_next),
+            onClick = onNext,
+        )
+    }
+}
+
+private fun canAdvance(step: Step, welcomeDone: Boolean, keyboardReady: Boolean): Boolean = when (step) {
+    Step.WELCOME -> welcomeDone
+    Step.ENABLE -> keyboardReady
+    else -> true
+}
+
+private fun AnimatedContentTransitionScope<Step>.stepTransition(): ContentTransform =
+    (fadeIn(tween(STEP_MS)) + slideInHorizontally(tween(STEP_MS)) { it / SLIDE_DIVISOR }) togetherWith
+        (fadeOut(tween(STEP_MS / 2)) + slideOutHorizontally(tween(STEP_MS)) { -it / SLIDE_DIVISOR })

@@ -22,6 +22,7 @@ import com.kboard.thekami.ui.LayoutActions
 import com.kboard.thekami.ui.OnboardingActions
 import com.kboard.thekami.ui.OnboardingScreen
 import com.kboard.thekami.ui.SettingsViewModel
+import com.kboard.thekami.ui.SetupViewModel
 import com.kboard.thekami.ui.SoundActions
 import com.kboard.thekami.ui.theme.KboardTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -30,6 +31,7 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val viewModel: SettingsViewModel by viewModels()
+    private val setupViewModel: SetupViewModel by viewModels()
     private var resumeCount by mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,7 +43,7 @@ class MainActivity : ComponentActivity() {
             onAutocorrectChange = viewModel::setAutocorrectEnabled,
             onIncognitoChange = viewModel::setIncognitoEnabled,
             onResetLearning = viewModel::resetLearnedData,
-            onThemeChange = viewModel::setKeyboardTheme,
+            onThemeChange = setupViewModel::setKeyboardTheme,
             layout = LayoutActions(
                 onNumberRowChange = viewModel::setNumberRowEnabled,
                 onKeyPreviewChange = viewModel::setKeyPreviewEnabled,
@@ -54,16 +56,16 @@ class MainActivity : ComponentActivity() {
             gestures = GestureActions(onSpaceLongPressChange = viewModel::setSpaceLongPress),
         )
         val onboardingActions = OnboardingActions(
-            onLanguageChange = viewModel::setLanguageId,
-            onThemeChange = viewModel::setKeyboardTheme,
+            onLanguageChange = setupViewModel::setLanguageId,
+            onThemeChange = setupViewModel::setKeyboardTheme,
             onHeightChange = viewModel::setKeyboardHeightPercent,
             onNumberRowChange = viewModel::setNumberRowEnabled,
-            onFinish = { viewModel.setOnboardingDone(true) },
+            onFinish = { setupViewModel.setOnboardingDone(true) },
         )
         setContent {
             KboardTheme {
                 val settings by viewModel.settings.collectAsState()
-                val onboardingDone by viewModel.onboardingDone.collectAsState()
+                val onboardingDone by setupViewModel.onboardingDone.collectAsState()
                 when (onboardingDone) {
                     // Saved settings are still loading: show a blank screen, not the welcome flow.
                     null -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
