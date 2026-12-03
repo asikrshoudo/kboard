@@ -12,10 +12,10 @@ import kotlin.math.roundToInt
 
 private const val MAX_ALPHA = 255f
 
-private fun toolbarIcon(view: View, id: Int): Drawable =
+private fun toolbarIcon(view: View, id: Int, tint: Int): Drawable =
     checkNotNull(view.context.getDrawable(id)) { "Missing drawable $id" }
         .mutate()
-        .apply { setTint(view.context.getColor(R.color.kb_text)) }
+        .apply { setTint(tint) }
 
 /**
  * The toggle button at the left end of the strip, and the toolbar it opens.
@@ -33,15 +33,25 @@ internal class ToolbarStrip(private val view: View, private val style: KeyboardS
     private val top = (style.previewHeadroom - style.stripHeight).toFloat()
     private val bottom = style.previewHeadroom.toFloat()
     private val actions = ToolbarAction.entries
-    private val actionIcons = actions.map { toolbarIcon(view, it.icon) }
-    private val gridIcon = toolbarIcon(view, R.drawable.kb_ic_toolbar)
-    private val closeIcon = toolbarIcon(view, R.drawable.kb_ic_close)
+    private val actionIcons = actions.map { toolbarIcon(view, it.icon, style.textColor) }
+    private val gridIcon = toolbarIcon(view, R.drawable.kb_ic_toolbar, style.textColor)
+    private val closeIcon = toolbarIcon(view, R.drawable.kb_ic_close, style.textColor)
     private val coverPaint = Paint(style.backgroundPaint)
     private val cell = RectF()
     private var startedAtMs = 0L
     private var startProgress = 0f
     private var pointerDown = NO_POINTER
     private var cellDown = NO_CELL
+
+    /** Recolors the icons and the panel cover after the keyboard theme changed. */
+    fun applyTheme() {
+        val tint = style.textColor
+        actionIcons.forEach { it.setTint(tint) }
+        gridIcon.setTint(tint)
+        closeIcon.setTint(tint)
+        coverPaint.color = style.backgroundPaint.color
+        view.invalidate()
+    }
 
     fun inBand(y: Float): Boolean = y >= top && y < bottom
 

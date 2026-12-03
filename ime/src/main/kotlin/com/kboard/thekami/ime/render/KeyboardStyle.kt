@@ -42,7 +42,8 @@ internal class KeyboardStyle(private val context: Context, theme: ThemeMode = Th
     val previewPaint: Paint = fill()
     val dividerPaint: Paint = fill()
 
-    private var textColor: Int = 0
+    var textColor: Int = 0
+        private set
     private val textPaints = mutableListOf<Paint>()
     val textPaint: Paint = textPaint(R.dimen.kb_text_size)
     val previewTextPaint: Paint = textPaint(R.dimen.kb_preview_text_size)

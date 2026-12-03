@@ -42,6 +42,7 @@ internal class KeyboardView(
             if (field == value) return
             field = value
             style.applyTheme(value)
+            toolbar.applyTheme()
             invalidate()
         }
 
